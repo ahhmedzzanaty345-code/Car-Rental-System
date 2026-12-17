@@ -1,0 +1,347 @@
+
+<div class="container-fluid py-4">
+
+  <!-- Hero Section -->
+  <div class="p-5 mb-4 rounded-4 text-white"
+       style="background: linear-gradient(120deg, #101c3a, #254b85);">
+
+    <div class="row align-items-center">
+      <div class="col-md-7">
+        <span class="badge bg-primary mb-3">PREMIUM CAR RENTAL</span>
+
+        <h1 class="fw-bold display-5">
+          Find Your Perfect Ride
+        </h1>
+
+        <p class="text-light fs-5">
+          Choose your favorite car and enjoy your journey.
+        </p>
+
+        <a href="#cars" class="btn btn-light btn-lg mt-2">
+          Browse Cars
+        </a>
+      </div>
+
+      <div class="col-md-5 text-center mt-4 mt-md-0">
+        <i class="bi bi-car-front-fill"
+           style="font-size: 130px; opacity: .8;"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Add Car -->
+  <div class="card border-0 shadow-sm rounded-4 p-4 mb-4"
+       *ngIf="authService.isAdmin()">
+
+    <h4 class="fw-bold mb-3">
+      <i class="bi bi-plus-circle text-primary me-2"></i>
+      Add New Car
+    </h4>
+
+    <div class="row g-3">
+
+      <div class="col-md-3">
+        <input class="form-control"
+               [(ngModel)]="newCar.brand"
+               placeholder="Brand">
+      </div>
+
+      <div class="col-md-3">
+        <input class="form-control"
+               [(ngModel)]="newCar.model"
+               placeholder="Model">
+      </div>
+
+      <div class="col-md-2">
+        <input class="form-control"
+               type="number"
+               [(ngModel)]="newCar.pricePerDay"
+               placeholder="Price per day">
+      </div>
+
+      <div class="col-md-4">
+        <input class="form-control"
+               [(ngModel)]="newCar.imageUrl"
+               placeholder="Car image URL">
+      </div>
+
+      <div class="col-12">
+        <button class="btn btn-primary px-4"
+                (click)="addCar()">
+          <i class="bi bi-plus-lg me-1"></i>
+          Add Car
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Cars Section -->
+  <div id="cars">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold mb-1">Explore Our Cars</h2>
+        <p class="text-muted mb-0">
+          Choose the perfect car for your next trip.
+        </p>
+      </div>
+
+      <span class="badge bg-light text-dark fs-6">
+        {{ cars.length }} Cars
+      </span>
+    </div>
+
+    <!-- Cars Grid -->
+    <div class="row g-4">
+
+      <div class="col-xl-4 col-md-6"
+           *ngFor="let car of cars">
+
+        <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+
+          <!-- Car Image -->
+          <div class="position-relative bg-light">
+            <img
+              [src]="car.imageUrl || 'https://placehold.co/800x450?text=Car+Image'"
+              [alt]="car.brand + ' ' + car.model"
+              class="w-100"
+              style="height: 220px; object-fit: cover;">
+
+            <span class="badge position-absolute top-0 end-0 m-3"
+                  [ngClass]="car.available ? 'bg-success' : 'bg-danger'">
+              {{ car.available ? 'Available' : 'Rented' }}
+            </span>
+          </div>
+
+          <!-- Car Details -->
+          <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-1">
+              {{ car.brand }} {{ car.model }}
+            </h5>
+
+            <p class="text-muted small mb-3">
+              <i class="bi bi-car-front me-1"></i>
+              Premium Rental Car
+            </p>
+
+            <div class="d-flex justify-content-between align-items-center">
+
+              <div>
+                <h4 class="text-primary fw-bold mb-0">
+                  {{ car.pricePerDay }} EGP
+                </h4>
+                <small class="text-muted">Per Day</small>
+              </div>
+
+              <!-- Rent Now -->
+              <button class="btn btn-outline-primary"
+                      [disabled]="!car.available"
+                      (click)="openRentModal(car)">
+                {{ car.available ? 'Rent Now' : 'Unavailable' }}
+              </button>
+
+            </div>
+
+            <!-- Admin Delete -->
+            <div class="mt-3 pt-3 border-top"
+                 *ngIf="authService.isAdmin()">
+
+              <button class="btn btn-outline-danger btn-sm w-100"
+                      (click)="deleteCar(car.id!)">
+                <i class="bi bi-trash me-1"></i>
+                Delete Car
+              </button>
+
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="cars.length === 0"
+         class="text-center py-5">
+      <i class="bi bi-car-front text-muted"
+         style="font-size: 60px;"></i>
+      <h5 class="mt-3">No Cars Found</h5>
+    </div>
+
+    <!-- Pagination -->
+    <div class="d-flex justify-content-center align-items-center gap-3 mt-5">
+
+      <button class="btn btn-outline-primary"
+              (click)="prevPage()"
+              [disabled]="page === 0">
+        <i class="bi bi-chevron-left"></i>
+        Previous
+      </button>
+
+      <span class="text-muted">
+        Page {{ page + 1 }} of {{ totalPages }}
+      </span>
+
+      <button class="btn btn-outline-primary"
+              (click)="nextPage()"
+              [disabled]="page >= totalPages - 1">
+        Next
+        <i class="bi bi-chevron-right"></i>
+      </button>
+
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ================= RENT MODAL ================= -->
+
+<div *ngIf="showRentModal"
+     class="position-fixed top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center"
+     style="background: rgba(0,0,0,.6); z-index: 1050; padding: 15px;">
+
+  <div class="card border-0 shadow-lg rounded-4 p-4"
+       style="width: 100%; max-width: 500px;">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+      <div>
+        <h4 class="fw-bold mb-1">Book Your Car</h4>
+        <p class="text-muted small mb-0">
+          Enter your information to continue.
+        </p>
+      </div>
+
+      <button class="btn btn-light rounded-circle"
+              (click)="closeRentModal()"
+              [disabled]="bookingLoading">
+        <i class="bi bi-x-lg"></i>
+      </button>
+
+    </div>
+
+    <!-- Selected Car -->
+    <div *ngIf="selectedCar"
+         class="d-flex align-items-center gap-3 p-3 rounded-3 bg-light mb-4">
+
+      <img
+        [src]="selectedCar.imageUrl || 'https://placehold.co/150x100?text=Car'"
+        [alt]="selectedCar.brand + ' ' + selectedCar.model"
+        class="rounded-3"
+        style="width: 110px; height: 75px; object-fit: cover;">
+
+      <div>
+        <h6 class="fw-bold mb-1">
+          {{ selectedCar.brand }} {{ selectedCar.model }}
+        </h6>
+
+        <span class="text-primary fw-bold">
+          {{ selectedCar.pricePerDay }} EGP / Day
+        </span>
+      </div>
+
+    </div>
+
+    <!-- Customer Name -->
+    <div class="mb-3">
+
+      <label class="form-label fw-semibold">
+        Full Name
+      </label>
+
+      <input
+        type="text"
+        class="form-control py-2"
+        [(ngModel)]="customerName"
+        placeholder="Enter your full name">
+
+    </div>
+
+    <!-- Phone -->
+    <div class="mb-3">
+
+      <label class="form-label fw-semibold">
+        Phone Number
+      </label>
+
+      <input
+        type="tel"
+        class="form-control py-2"
+        [(ngModel)]="customerPhone"
+        placeholder="Enter your phone number">
+
+    </div>
+
+    <!-- Rental Days -->
+    <div class="mb-3">
+
+      <label class="form-label fw-semibold">
+        Rental Duration (Days)
+      </label>
+
+      <input
+        type="number"
+        min="1"
+        step="1"
+        class="form-control py-2"
+        [(ngModel)]="rentalDays">
+
+    </div>
+
+    <!-- Total Price -->
+    <div class="bg-primary bg-opacity-10 rounded-3 p-3 mb-4">
+
+      <div class="d-flex justify-content-between align-items-center">
+
+        <span class="fw-semibold">
+          Estimated Total
+        </span>
+
+        <h4 class="text-primary fw-bold mb-0">
+          {{ estimatedTotal }} EGP
+        </h4>
+
+      </div>
+
+      <small class="text-muted">
+        Total price based on rental duration.
+      </small>
+
+    </div>
+
+    <!-- Actions -->
+    <div class="d-flex gap-2">
+
+      <button
+        class="btn btn-light flex-fill"
+        (click)="closeRentModal()"
+        [disabled]="bookingLoading">
+        Cancel
+      </button>
+
+      <button
+        class="btn btn-primary flex-fill"
+        (click)="confirmRental()"
+        [disabled]="bookingLoading || !customerName.trim() || !customerPhone.trim() || rentalDays < 1">
+
+        <span *ngIf="!bookingLoading">
+          <i class="bi bi-check-circle me-1"></i>
+          Confirm Rental
+        </span>
+
+        <span *ngIf="bookingLoading">
+          Processing...
+        </span>
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

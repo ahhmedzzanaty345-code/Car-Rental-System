@@ -1,0 +1,23 @@
+/* You can add global styles to this file, and also import other style files */
+body {
+  background: #f4f6fb;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+}
+
+.page-card {
+  background: #fff;
+  border: none;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(30, 40, 90, 0.08);
+}
+
+.table thead th {
+  background: #eef1fb;
+  color: #3a4280;
+  border-bottom: none;
+  font-weight: 600;
+}
+
+.table tbody tr:hover {
+  background: #f8f9ff;
+}

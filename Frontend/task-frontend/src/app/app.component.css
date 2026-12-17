@@ -1,0 +1,6 @@
+.app-nav {
+  background: linear-gradient(90deg, #3a4280, #5b6bd6);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+.nav-link { margin-left: 8px; border-radius: 8px; padding: 6px 14px !important; }
+.nav-link.active { background: rgba(255, 255, 255, 0.2); color: #fff !important; }

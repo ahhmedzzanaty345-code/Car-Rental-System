@@ -1,0 +1,44 @@
+
+
+<nav *ngIf="!isLoginPage"
+     class="navbar navbar-expand navbar-dark app-nav">
+
+  <div class="container">
+
+    <a class="navbar-brand fw-bold" routerLink="/cars">
+      <i class="bi bi-car-front-fill me-2"></i>
+      Car Rental
+    </a>
+
+    <div class="navbar-nav ms-auto">
+
+      <a class="nav-link"
+         routerLink="/cars"
+         routerLinkActive="active">
+        <i class="bi bi-car-front me-1"></i>Cars
+      </a>
+
+      <a class="nav-link"
+         routerLink="/customers"
+         routerLinkActive="active">
+        <i class="bi bi-people me-1"></i>Customers
+      </a>
+
+      <a class="nav-link"
+         routerLink="/rentals"
+         routerLinkActive="active">
+        <i class="bi bi-receipt me-1"></i>Rentals
+      </a>
+
+    </div>
+
+  </div>
+</nav>
+
+
+<div [class.container]="!isLoginPage"
+     [class.py-4]="!isLoginPage">
+
+  <router-outlet></router-outlet>
+
+</div>
